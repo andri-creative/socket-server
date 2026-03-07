@@ -13,6 +13,13 @@ const __dirname = path.dirname(__filename)
 
 dotenv.config()
 
+const PORT = process.env.PORT || 3000
+
+// Cek Environment Variables wajib
+if (!process.env.JWT_SECRET || !process.env.SOCKET_API_KEY) {
+  console.warn("⚠️ PERINGATAN: JWT_SECRET atau SOCKET_API_KEY belum diatur di Environment Variables!")
+}
+
 const app = express()
 
 // app.use(cors({
@@ -72,13 +79,22 @@ app.get("/login", (req, res) => {
   res.json({ token })
 })
 
-server.listen(process.env.PORT, () => {
-  console.log("Server running on port", process.env.PORT)
+server.listen(PORT, "0.0.0.0", () => {
+  console.log(`🚀 Server berjalan di http://0.0.0.0:${PORT}`)
+  console.log(`🔧 Socket Path: /content`)
 }).on("error", (err) => {
   if (err.code === "EADDRINUSE") {
-    console.error(`Error: Port ${process.env.PORT} sudah digunakan oleh proses lain.`)
+    console.error(`❌ Error: Port ${PORT} sudah digunakan.`)
     process.exit(1)
   } else {
-    console.error("Server Error:", err)
+    console.error("❌ Server Error:", err)
   }
+})
+
+// Graceful Shutdown untuk Railway/Heroku
+process.on("SIGTERM", () => {
+  console.log("SIGTERM received. Shutting down gracefully...")
+  server.close(() => {
+    console.log("Process terminated.")
+  })
 })
