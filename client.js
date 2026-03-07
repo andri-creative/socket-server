@@ -10,7 +10,7 @@ function connectSocket(token) {
   if (socket) socket.disconnect();
 
   // Pastikan path "/content" sama dengan yang ada di server.js
-  socket = io("http://localhost:9080", {
+  socket = io("https://socket-server-production-443f.up.railway.app", {
     path: "/content",
     auth: {
       apiKey: "PdbwY4stnrV9mto990OGExYdr_unS1FH", // Sebaiknya gunakan env jika di production/Vite
@@ -48,7 +48,7 @@ function connectSocket(token) {
 loginBtn.addEventListener("click", async () => {
   try {
     authStatus.innerText = "Logging in..."
-    const response = await fetch("http://localhost:9080/login")
+    const response = await fetch("https://socket-server-production-443f.up.railway.app/login")
     const data = await response.json()
     localStorage.setItem("token", data.token)
     authStatus.innerText = "Token obtained! Connecting..."
