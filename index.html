@@ -22,75 +22,7 @@
   <input type="text" id="msgInput" placeholder="Type a message..." disabled />
   <button id="sendBtn" disabled>Send</button>
 
-  <script>
-    let socket;
-    const authStatus = document.getElementById("authStatus")
-    const loginBtn = document.getElementById("loginBtn")
-    const messagesDiv = document.getElementById("messages")
-    const input = document.getElementById("msgInput")
-    const btn = document.getElementById("sendBtn")
-
-    function connectSocket(token) {
-      if (socket) socket.disconnect();
-
-      socket = io("http://localhost:9080", {
-        auth: {
-          apiKey: "PdbwY4stnrV9mto990OGExYdr_unS1FH",
-          token: token
-        }
-      })
-
-      socket.on("connect", () => {
-        authStatus.innerText = "Logged In & Connected"
-        authStatus.style.color = "green"
-        input.disabled = false
-        btn.disabled = false
-        messagesDiv.innerHTML += "<div><em>Connected to Socket!</em></div>"
-      })
-
-      socket.on("connect_error", (err) => {
-        console.error("Connection Error:", err.message)
-        authStatus.innerText = "Connection Error: " + err.message
-        authStatus.style.color = "red"
-        messagesDiv.innerHTML += `<div style="color:red"><em>Error: ${err.message}</em></div>`
-      })
-
-      socket.on("receive_message", (data) => {
-        messagesDiv.innerHTML += `<div><b>${data.user}:</b> ${data.message}</div>`
-        messagesDiv.scrollTop = messagesDiv.scrollHeight
-      })
-    }
-
-    loginBtn.addEventListener("click", async () => {
-      try {
-        authStatus.innerText = "Logging in..."
-        const response = await fetch("http://localhost:9080/login")
-        const data = await response.json()
-        localStorage.setItem("token", data.token)
-        authStatus.innerText = "Token obtained! Connecting..."
-        connectSocket(data.token)
-      } catch (err) {
-        authStatus.innerText = "Login Failed: Server Offline?"
-        authStatus.style.color = "red"
-      }
-    })
-
-    // Auto-connect if token exists
-    const savedToken = localStorage.getItem("token")
-    if (savedToken) {
-      connectSocket(savedToken)
-    }
-
-    btn.addEventListener("click", () => {
-      const msg = input.value
-      if(!msg) return
-      socket.emit("send_message", { message: msg })
-      input.value = ""
-    })
-
-    input.addEventListener("keypress", (e) => {
-      if(e.key === "Enter") btn.click()
-    })
-  </script>
+  <!-- Memanggil file JavaScript terpisah -->
+  <script src="client.js"></script>
 </body>
 </html>
